@@ -36,6 +36,8 @@
     "remove": "Remove",
     "deleting": "Deleting...",
     "title": "Title",
+    "or": "or",
+    "uploading": "Uploading...",
     "month": "Month",
     "year": "Year",
     "more": "more"
@@ -51,7 +53,11 @@
     "forgotPassword": "Forgot password?",
     "noAccount": "Don't have an account?",
     "hasAccount": "Already have an account?",
-    "invalidCredentials": "Invalid email or password"
+    "invalidCredentials": "Invalid email or password",
+    "passwordsDoNotMatch": "Passwords do not match",
+    "registrationFailed": "Registration failed",
+    "emailAndPasswordRequired": "Email and password are required",
+    "userAlreadyExists": "User with this email already exists"
   },
   "nav": {
     "dashboard": "Dashboard",
@@ -78,7 +84,10 @@
     "quickActions": "Quick Actions",
     "noHomeFoundMessage": "No home found. Please contact support.",
     "noPendingTasks": "No pending tasks",
-    "noUpcomingReminders": "No upcoming reminders"
+    "noUpcomingReminders": "No upcoming reminders",
+    "noWorkspacesTitle": "No Workspaces",
+    "noWorkspacesDescription": "You don't have any workspaces yet. Create your first workspace to get started.",
+    "createWorkspace": "Create Workspace"
   },
   "finances": {
     "bankAccounts": "Bank Accounts",
@@ -149,25 +158,37 @@
     "supportedFormats": "Supports images, PDFs, and documents up to 10MB",
     "documentTitle": "Document title",
     "optionalDescription": "Optional description",
-    "uploading": "Uploading...",
     "documentUploaded": "Document uploaded",
     "uploadFailed": "Upload failed",
     "pleaseSelectFile": "Please select a file",
+    "titleAndCategoryRequired": "Title and category are required",
+    "uploadDocument": "Upload Document",
+    "uploadDocumentDescription": "Upload and organize your important documents",
+    "selectFile": "Select File",
+    "clickToUpload": "Click to upload",
+    "dragAndDrop": "drag and drop",
+    "documentDetails": "Document Details",
+    "description": "Description",
+    "category": "Category",
+    "documentTitlePlaceholder": "Enter document title",
+    "documentDescriptionPlaceholder": "Enter optional description",
+    "selectCategory": "Select category",
+    "addTagPlaceholder": "Add a tag and press Enter",
     "documentDeleted": "Document deleted",
     "failedToDeleteDocument": "Failed to delete document",
     "deleteDocument": "Delete Document",
     "deleteDocumentConfirm": "Are you sure you want to delete \"{name}\"? This action cannot be undone.",
     "categories": {
-      "idDocument": "ID Document",
-      "contract": "Contract",
-      "invoice": "Invoice",
-      "receipt": "Receipt",
-      "tax": "Tax",
-      "medical": "Medical",
-      "insurance": "Insurance",
-      "warranty": "Warranty",
-      "photo": "Photo",
-      "other": "Other"
+      "ID_DOCUMENT": "ID Document",
+      "CONTRACT": "Contract",
+      "INVOICE": "Invoice",
+      "RECEIPT": "Receipt",
+      "TAX": "Tax",
+      "MEDICAL": "Medical",
+      "INSURANCE": "Insurance",
+      "WARRANTY": "Warranty",
+      "PHOTO": "Photo",
+      "OTHER": "Other"
     }
   },
   "tasks": {

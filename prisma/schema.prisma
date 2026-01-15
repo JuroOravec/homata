@@ -1,0 +1,562 @@
+// Homata - Home & Life Management App
+// Prisma Schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// ============================================
+// ADMIN - WORKSPACE & USER STRUCTURE
+// ============================================
+
+// TODO - `Account` or `Org`
+//        - This would be for corporate accounts (e.g. a company)
+//        - Would hold a list of Workspaces and users
+//        - Users could join only workspaces within an account
+
+/// Represents an application user account.
+///
+/// - When you register, a new User is created
+/// - Each user has a profile (name, avatar)
+/// - Each user can have multiple active sessions (e.g. logged in from multiple devices)
+/// - Users can belong to multiple workspaces
+model User {
+  id           String   @id @default(cuid())
+  email        String   @unique
+  passwordHash String?
+  name         String?
+  avatar       String?
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  workspaces WorkspaceUser[]
+  sessions   Session[]
+}
+
+/// Sessions are created when users log in and are used to keep the user logged in.
+///
+/// Each session has an expiration time and is linked to a specific user
+model Session {
+  id           String   @id @default(cuid())
+  sessionToken String   @unique
+  userId       String
+  expires      DateTime
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+/// A workspace represents a collaborative space where multiple users can work together.
+///
+/// Workspaces are similar to Notion's spaces:
+/// - Each user can have their own private Workspace
+/// - Users can create or join additional Workspaces (e.g. a company workspace)
+/// - Users can invite others to their Workspaces
+///
+/// Workspace members may have different roles (OWNER, ADMIN, MEMBER)
+/// and can access multiple Homes within the Workspace.
+model Workspace {
+  id        String   @id @default(cuid())
+  name      String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  users WorkspaceUser[]
+  homes Home[]
+}
+
+/// Represents the membership relationship between a User and a Workspace.
+///
+/// This is a many-to-many relationship with role-based access control:
+/// - Each user can have different roles in different workspaces (OWNER, ADMIN, MEMBER)
+/// - OWNER has full control
+/// - ADMIN can manage members and homes
+/// - MEMBER has basic access
+model WorkspaceUser {
+  id          String        @id @default(cuid())
+  role        WorkspaceRole @default(MEMBER)
+  workspaceId String
+  userId      String
+  createdAt   DateTime      @default(now())
+
+  workspace Workspace  @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  user      User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  homes     HomeUser[]
+  persons   Person[]
+
+  @@unique([workspaceId, userId])
+}
+
+enum WorkspaceRole {
+  OWNER
+  ADMIN
+  MEMBER
+}
+
+// ============================================
+// HOME
+// ============================================
+
+/// Represents a physical home.
+///
+/// Homes are the primary organizational unit for managing household data (documents, finances, tasks, etc.).
+///
+/// - Each home belongs to a workspace
+/// - Homes can have multiple members with different roles (OWNER, MEMBER, GUEST)
+/// - The `slug` field is used for URL routing (e.g., /workspaceId/home-slug)
+/// - Homes can be of different types: PRIMARY, SECONDARY, RENTAL, or OTHER
+model Home {
+  id          String   @id @default(cuid())
+  name        String
+  slug        String   @unique
+  address     String?
+  type        HomeType @default(PRIMARY)
+  workspaceId String
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  workspace    Workspace       @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  users        HomeUser[]
+  persons      Person[]
+  documents    Document[]
+  tasks        Task[]
+  repairs      Repair[]
+  inventory    InventoryItem[]
+  properties   Property[]
+  bankAccounts BankAccount[]
+  reminders    Reminder[]
+}
+
+/// Represents the membership relationship between a WorkspaceUser and a Home.
+///
+/// This is a many-to-many relationship with role-based access control:
+/// - Each workspace user can have different roles in different homes (OWNER, MEMBER, GUEST)
+/// - OWNER has full control over the home
+/// - MEMBER has standard access
+/// - GUEST has limited access
+model HomeUser {
+  id              String   @id @default(cuid())
+  role            HomeRole @default(MEMBER)
+  homeId          String
+  workspaceUserId String
+  createdAt       DateTime @default(now())
+
+  home          Home          @relation(fields: [homeId], references: [id], onDelete: Cascade)
+  workspaceUser WorkspaceUser @relation(fields: [workspaceUserId], references: [id], onDelete: Cascade)
+
+  @@unique([homeId, workspaceUserId])
+}
+
+enum HomeType {
+  PRIMARY
+  SECONDARY
+  RENTAL
+  OTHER
+}
+
+enum HomeRole {
+  OWNER
+  MEMBER
+  GUEST
+}
+
+// ============================================
+// PERSON - Household members (not app users)
+// ============================================
+
+/// Represents a household member who is not necessarily an app user.
+///
+/// - Used to track family members, their relationships, birthdays, and associated documents.
+///   (e.g. spouse, children, parents, roommates, etc.)
+/// - Each person belongs to a home
+/// - Person can be optionally matched to a workspace user
+/// - Person can have multiple documents and life events
+model Person {
+  id           String    @id @default(cuid())
+  firstName    String
+  lastName     String
+  birthDate    DateTime?
+  relationship String?
+  notes        String?
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+
+  homeId          String
+  workspaceUserId String?
+  home            Home           @relation(fields: [homeId], references: [id], onDelete: Cascade)
+  createdBy       WorkspaceUser? @relation(fields: [workspaceUserId], references: [id])
+
+  documents  Document[]
+  lifeEvents LifeEvent[]
+}
+
+// ============================================
+// FINANCIAL ENTITIES
+// ============================================
+
+/// Represents a bank account associated with a home.
+///
+/// - Tracks account details (bank name, account number last 4 digits, type, currency, balance)
+///   (e.g. CHECKING, SAVINGS, INVESTMENT, LOAN, MORTGAGE)
+/// - Can be linked to multiple cards and reminders (e.g., payment due dates)
+/// - The `currentBalance` is stored as a Decimal for precision in financial calculations
+model BankAccount {
+  id             String          @id @default(cuid())
+  name           String
+  bankName       String
+  accountLast4   String
+  accountType    BankAccountType
+  currency       String          @default("EUR")
+  currentBalance Decimal         @db.Decimal(12, 2)
+  lastUpdated    DateTime        @default(now())
+  color          String?
+  isActive       Boolean         @default(true)
+  createdAt      DateTime        @default(now())
+  updatedAt      DateTime        @updatedAt
+
+  homeId String
+  home   Home   @relation(fields: [homeId], references: [id], onDelete: Cascade)
+
+  cards     BankCard[]
+  reminders Reminder[]
+}
+
+/// Represents a credit or debit card linked to a bank account.
+///
+/// - Tracks card details (name, last 4 digits, card type, expiry date).
+/// - Can be marked as active/inactive and is automatically linked to its parent bank account
+model BankCard {
+  id          String       @id @default(cuid())
+  name        String
+  cardLast4   String
+  cardType    BankCardType
+  expiryMonth Int
+  expiryYear  Int
+  isActive    Boolean      @default(true)
+  createdAt   DateTime     @default(now())
+  updatedAt   DateTime     @updatedAt
+
+  bankAccountId String
+  bankAccount   BankAccount @relation(fields: [bankAccountId], references: [id], onDelete: Cascade)
+}
+
+enum BankAccountType {
+  CHECKING
+  SAVINGS
+  INVESTMENT
+  LOAN
+  MORTGAGE
+}
+
+enum BankCardType {
+  DEBIT
+  CREDIT
+}
+
+// ============================================
+// PROPERTY & TAX
+// ============================================
+
+/// Represents a real estate property owned by the home.
+///
+/// - Tracks property details (name, address, type, purchase date/price, current value)
+///   (e.g. APARTMENT, HOUSE, LAND, COMMERCIAL)
+/// - Includes cadastral information
+/// - Can have multiple tax declarations and associated documents
+model Property {
+  id              String       @id @default(cuid())
+  name            String
+  address         String
+  propertyType    PropertyType
+  purchaseDate    DateTime?
+  purchasePrice   Decimal?     @db.Decimal(12, 2)
+  currentValue    Decimal?     @db.Decimal(12, 2)
+  cadastralNumber String?
+  createdAt       DateTime     @default(now())
+  updatedAt       DateTime     @updatedAt
+
+  homeId String
+  home   Home   @relation(fields: [homeId], references: [id], onDelete: Cascade)
+
+  taxDeclarations TaxDeclaration[]
+  documents       Document[]
+}
+
+/// Represents a tax declaration (Danové priznanie) for a property.
+///
+/// - Tracks tax filing information (year, municipality, status, due date, filed date, amount)
+///   (e.g. PENDING, FILED, or PAID)
+/// - Each declaration belongs to a property and can have associated documents (e.g., filed forms)
+model TaxDeclaration {
+  id           String    @id @default(cuid())
+  year         Int
+  municipality String
+  status       TaxStatus @default(PENDING)
+  dueDate      DateTime?
+  filedDate    DateTime?
+  amount       Decimal?  @db.Decimal(10, 2)
+  notes        String?
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+
+  propertyId String
+  property   Property @relation(fields: [propertyId], references: [id], onDelete: Cascade)
+
+  documents Document[]
+}
+
+enum PropertyType {
+  APARTMENT
+  HOUSE
+  LAND
+  COMMERCIAL
+}
+
+enum TaxStatus {
+  PENDING
+  FILED
+  PAID
+}
+
+// ============================================
+// DOCUMENTS & FILES
+// ============================================
+
+/// Represents a document or file uploaded to the system.
+///
+/// - Tracks file metadata (name, size, MIME type, category, tags, upload date)
+///   (e.g. ID_DOCUMENT, CONTRACT, INVOICE, RECEIPT, TAX, MEDICAL, INSURANCE, WARRANTY, PHOTO, OTHER)
+/// - Supports optional expiration dates (e.g., for insurance documents) and extracted text for search
+/// - The `filePath` stores the location of the actual file on disk or in cloud storage
+/// - Documents can be associated with homes, persons, properties, tax declarations, or inventory items
+model Document {
+  id            String      @id @default(cuid())
+  title         String
+  description   String?
+  fileName      String
+  filePath      String
+  fileSize      Int
+  mimeType      String
+  category      DocCategory
+  tags          String[]
+  extractedText String?
+  uploadedAt    DateTime    @default(now())
+  expiresAt     DateTime?
+  updatedAt     DateTime    @updatedAt
+
+  homeId           String
+  personId         String?
+  propertyId       String?
+  taxDeclarationId String?
+  inventoryItemId  String?
+
+  home           Home            @relation(fields: [homeId], references: [id], onDelete: Cascade)
+  person         Person?         @relation(fields: [personId], references: [id])
+  property       Property?       @relation(fields: [propertyId], references: [id])
+  taxDeclaration TaxDeclaration? @relation(fields: [taxDeclarationId], references: [id])
+  inventoryItem  InventoryItem?  @relation(fields: [inventoryItemId], references: [id])
+
+  @@index([tags])
+}
+
+enum DocCategory {
+  ID_DOCUMENT
+  CONTRACT
+  INVOICE
+  RECEIPT
+  TAX
+  MEDICAL
+  INSURANCE
+  WARRANTY
+  PHOTO
+  OTHER
+}
+
+// ============================================
+// TASKS, REPAIRS & REMINDERS
+// ============================================
+
+/// Represents a task or to-do item for a home.
+///
+/// - Tasks can be one-off, seasonal, recurring, or related to life events
+/// - Tasks can be linked to life events (e.g., "Prepare for wedding" task linked to a wedding life event)
+/// - Tracks status (TODO, IN_PROGRESS, DONE, CANCELLED), priority (LOW, MEDIUM, HIGH, URGENT), and due dates
+/// - Recurring tasks support daily, weekly, monthly, or yearly patterns with custom recurrence data
+model Task {
+  id             String          @id @default(cuid())
+  title          String
+  description    String?
+  status         TaskStatus      @default(TODO)
+  priority       Priority        @default(MEDIUM)
+  taskType       TaskType
+  dueDate        DateTime?
+  completedAt    DateTime?
+  recurrence     RecurrenceType?
+  recurrenceData Json?
+  createdAt      DateTime        @default(now())
+  updatedAt      DateTime        @updatedAt
+
+  homeId      String
+  lifeEventId String?
+
+  home      Home       @relation(fields: [homeId], references: [id], onDelete: Cascade)
+  lifeEvent LifeEvent? @relation(fields: [lifeEventId], references: [id])
+}
+
+/// Represents a home repair or maintenance task.
+///
+/// - Tracks repair details (title, description, location, status, priority, costs, contractor)
+///   (e.g. PENDING, SCHEDULED, IN_PROGRESS, COMPLETED, CANCELLED)
+/// - Includes estimated and actual costs, scheduled and completed dates
+model Repair {
+  id            String       @id @default(cuid())
+  title         String
+  description   String?
+  location      String?
+  status        RepairStatus @default(PENDING)
+  priority      Priority     @default(MEDIUM)
+  estimatedCost Decimal?     @db.Decimal(10, 2)
+  actualCost    Decimal?     @db.Decimal(10, 2)
+  scheduledDate DateTime?
+  completedDate DateTime?
+  contractor    String?
+  notes         String?
+  createdAt     DateTime     @default(now())
+  updatedAt     DateTime     @updatedAt
+
+  homeId String
+  home   Home   @relation(fields: [homeId], references: [id], onDelete: Cascade)
+}
+
+/// Represents a significant life event for a person (e.g., birthday, graduation, marriage).
+///
+/// - Life events can trigger tasks and reminders
+/// - Life events can be of different types (e.g. EDUCATION, HEALTH, MILESTONE, LEGAL, OTHER)
+/// - Each life event belongs to a person and has a specific event date
+model LifeEvent {
+  id          String        @id @default(cuid())
+  title       String
+  description String?
+  eventDate   DateTime
+  eventType   LifeEventType
+  createdAt   DateTime      @default(now())
+  updatedAt   DateTime      @updatedAt
+
+  personId String
+  person   Person @relation(fields: [personId], references: [id], onDelete: Cascade)
+
+  tasks     Task[]
+  reminders Reminder[]
+}
+
+/// Represents a reminder or notification for important dates or actions.
+///
+/// - Reminders can be for payments, expiries, tasks, appointments, or custom events
+/// - Can be linked to bank accounts (e.g., payment due dates), life events, or standalone
+/// - Tracks completion status and due dates
+///   (e.g. "Credit card payment due", "Insurance renewal", "Doctor appointment")
+model Reminder {
+  id           String       @id @default(cuid())
+  title        String
+  description  String?
+  dueDate      DateTime
+  reminderType ReminderType
+  isCompleted  Boolean      @default(false)
+  createdAt    DateTime     @default(now())
+  updatedAt    DateTime     @updatedAt
+
+  homeId        String
+  bankAccountId String?
+  lifeEventId   String?
+
+  home        Home         @relation(fields: [homeId], references: [id], onDelete: Cascade)
+  bankAccount BankAccount? @relation(fields: [bankAccountId], references: [id])
+  lifeEvent   LifeEvent?   @relation(fields: [lifeEventId], references: [id])
+}
+
+enum TaskStatus {
+  TODO
+  IN_PROGRESS
+  DONE
+  CANCELLED
+}
+
+enum TaskType {
+  ONE_OFF
+  SEASONAL
+  LIFE_EVENT
+  RECURRING
+}
+
+enum RepairStatus {
+  PENDING
+  SCHEDULED
+  IN_PROGRESS
+  COMPLETED
+  CANCELLED
+}
+
+enum Priority {
+  LOW
+  MEDIUM
+  HIGH
+  URGENT
+}
+
+enum RecurrenceType {
+  DAILY
+  WEEKLY
+  MONTHLY
+  YEARLY
+}
+
+enum LifeEventType {
+  EDUCATION
+  HEALTH
+  MILESTONE
+  LEGAL
+  OTHER
+}
+
+enum ReminderType {
+  PAYMENT
+  EXPIRY
+  TASK
+  APPOINTMENT
+  CUSTOM
+}
+
+// ============================================
+// INVENTORY
+// ============================================
+
+/// Represents an item in the home inventory (owned items, appliances, furniture, etc.).
+///
+/// - Tracks item details (name, description, category, location, purchase date/price, current value)
+/// - Includes warranty information (expiry date) and serial numbers
+///   (e.g. WARRANTY, RECEIPT, INSURANCE, OTHER)
+/// - Can store multiple photos and associated documents (e.g., warranty cards, receipts)
+/// - Useful for insurance claims, warranty tracking, and home asset management
+model InventoryItem {
+  id             String    @id @default(cuid())
+  name           String
+  description    String?
+  category       String
+  location       String?
+  purchaseDate   DateTime?
+  purchasePrice  Decimal?  @db.Decimal(10, 2)
+  currentValue   Decimal?  @db.Decimal(10, 2)
+  serialNumber   String?
+  warrantyExpiry DateTime?
+  photos         String[]
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+
+  homeId String
+  home   Home   @relation(fields: [homeId], references: [id], onDelete: Cascade)
+
+  documents Document[]
+}

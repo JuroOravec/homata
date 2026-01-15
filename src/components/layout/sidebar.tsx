@@ -19,8 +19,13 @@ import {
   Home,
 } from "lucide-react";
 
+interface SidebarProps {
+  workspaceId: string;
+  homeSlug: string;
+}
+
 const navItems = [
-  { href: "/", icon: LayoutDashboard, labelKey: "dashboard" },
+  { href: "", icon: LayoutDashboard, labelKey: "dashboard" },
   { href: "/documents", icon: FileText, labelKey: "documents" },
   { href: "/finances/accounts", icon: Wallet, labelKey: "bankAccounts" },
   { href: "/finances/cards", icon: CreditCard, labelKey: "cards" },
@@ -33,27 +38,32 @@ const navItems = [
   { href: "/settings", icon: Settings, labelKey: "settings" },
 ];
 
-export function Sidebar() {
+export function Sidebar({ workspaceId, homeSlug }: SidebarProps) {
   const pathname = usePathname();
   const t = useTranslations("nav");
+  const tCommon = useTranslations("common");
+
+  // Base path for all dashboard routes
+  const basePath = `/${workspaceId}/${homeSlug}`;
 
   return (
     <aside className="flex h-full w-64 flex-col border-r bg-card">
       <div className="flex h-16 items-center gap-2 border-b px-6">
         <Home className="h-6 w-6 text-primary" />
-        <span className="text-xl font-bold">Homata</span>
+        <span className="text-xl font-bold">{tCommon("appName")}</span>
       </div>
       <nav className="flex-1 space-y-1 p-4">
         {navItems.map((item) => {
+          const fullHref = `${basePath}${item.href || ""}`;
           const isActive =
-            item.href === "/"
-              ? pathname === "/"
-              : pathname.startsWith(item.href);
+            item.href === ""
+              ? pathname === basePath || pathname === `${basePath}/`
+              : pathname.startsWith(fullHref);
 
           return (
             <Link
-              key={item.href}
-              href={item.href}
+              key={item.href || "/"}
+              href={fullHref}
               className={cn(
                 "flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-colors",
                 isActive

@@ -16,7 +16,7 @@ export const financeBankAccountsRouter = createTRPCRouter({
   list: protectedProcedure
     .input(
       z.object({
-        homeId: ZOD.HOME_ID,
+        homeId: ZOD.HOME_ID, // TODO
       })
     )
     .query(async ({ input, ctx }) => {
@@ -58,7 +58,7 @@ export const financeBankAccountsRouter = createTRPCRouter({
   create: protectedProcedure
     .input(
       z.object({
-        homeId: ZOD.HOME_ID,
+        homeId: ZOD.HOME_ID, // TODO
         name: BankAccountZod.name,
         bankName: BankAccountZod.bankName,
         accountLast4: BankAccountZod.accountLast4,

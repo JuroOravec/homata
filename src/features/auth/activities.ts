@@ -25,6 +25,12 @@ export async function hashUserPassword(password: string): Promise<string> {
   return hashPassword(password);
 }
 
+// TODO - REFACTOR THIS, SO THAT WE CALL `createWorkspace` and `createHome` directly
+// TODO - REFACTOR THIS, SO THAT WE CALL `createWorkspace` and `createHome` directly
+// TODO - REFACTOR THIS, SO THAT WE CALL `createWorkspace` and `createHome` directly
+
+// TODO - Go over other features and add validation to create/update ops.
+
 export async function createUserWithWorkspace(
   input: {
     name: string | null;

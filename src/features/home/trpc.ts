@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-import { ZOD } from "@/app/constants";
+import { ZOD } from "@/constants";
 import { createTRPCRouter, protectedProcedure } from "@/lib/trpc/server";
 import { operationResultToError } from "@/temporal/utils";
 import {

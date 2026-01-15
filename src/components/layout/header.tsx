@@ -1,5 +1,6 @@
-import { auth, signOut } from "@/lib/auth";
+import { LogOut } from "lucide-react";
 import { getLocale, getTranslations } from "next-intl/server";
+
 import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
@@ -10,9 +11,12 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { LanguageToggle } from "@/components/shared/language-toggle";
-import { LogOut } from "lucide-react";
+import { auth, signOut } from "@/lib/auth";
 
-export async function Header() {
+interface HeaderProps {
+}
+
+export async function Header(_props: HeaderProps) {
   const session = await auth();
   const locale = await getLocale();
   const t = await getTranslations("auth");
@@ -22,6 +26,11 @@ export async function Header() {
     .map((n) => n[0])
     .join("")
     .toUpperCase() || session?.user?.email?.[0].toUpperCase() || "U";
+
+  async function handleSignOut() {
+    "use server";
+    await signOut({ redirectTo: "/login" });
+  }
 
   return (
     <header className="flex h-16 items-center justify-between border-b bg-card px-6">
@@ -49,12 +58,7 @@ export async function Header() {
             </div>
             <DropdownMenuSeparator />
             <DropdownMenuItem asChild>
-              <form
-                action={async () => {
-                  "use server";
-                  await signOut({ redirectTo: "/login" });
-                }}
-              >
+              <form action={handleSignOut}>
                 <button className="flex w-full items-center gap-2">
                   <LogOut className="h-4 w-4" />
                   {t("logout")}
