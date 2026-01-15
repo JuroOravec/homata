@@ -1,0 +1,209 @@
+{
+  "common": {
+    "appName": "Homata",
+    "save": "Uložiť",
+    "cancel": "Zrušiť",
+    "delete": "Vymazať",
+    "edit": "Upraviť",
+    "add": "Pridať",
+    "search": "Hľadať",
+    "filter": "Filter",
+    "loading": "Načítavam...",
+    "noResults": "Žiadne výsledky",
+    "confirm": "Potvrdiť",
+    "back": "Späť",
+    "next": "Ďalej",
+    "submit": "Odoslať",
+    "close": "Zavrieť",
+    "yes": "Áno",
+    "no": "Nie",
+    "all": "Všetko",
+    "none": "Žiadne",
+    "actions": "Akcie",
+    "status": "Stav",
+    "date": "Dátum",
+    "amount": "Suma",
+    "description": "Popis",
+    "notes": "Poznámky",
+    "category": "Kategória",
+    "priority": "Priorita",
+    "language": "Jazyk"
+  },
+  "auth": {
+    "login": "Prihlásiť sa",
+    "logout": "Odhlásiť sa",
+    "register": "Registrovať",
+    "email": "Email",
+    "password": "Heslo",
+    "confirmPassword": "Potvrdiť heslo",
+    "forgotPassword": "Zabudnuté heslo?",
+    "noAccount": "Nemáte účet?",
+    "hasAccount": "Už máte účet?",
+    "invalidCredentials": "Neplatný email alebo heslo"
+  },
+  "nav": {
+    "dashboard": "Prehľad",
+    "documents": "Dokumenty",
+    "finances": "Financie",
+    "accounts": "Účty",
+    "cards": "Karty",
+    "tasks": "Úlohy",
+    "repairs": "Opravy",
+    "inventory": "Inventár",
+    "properties": "Nehnuteľnosti",
+    "persons": "Osoby",
+    "reminders": "Pripomienky",
+    "settings": "Nastavenia"
+  },
+  "dashboard": {
+    "title": "Prehľad",
+    "welcome": "Vitajte späť",
+    "totalBalance": "Celkový zostatok",
+    "upcomingReminders": "Nadchádzajúce pripomienky",
+    "recentTasks": "Posledné úlohy",
+    "pendingRepairs": "Čakajúce opravy",
+    "quickActions": "Rýchle akcie"
+  },
+  "finances": {
+    "bankAccounts": "Bankové účty",
+    "addAccount": "Pridať účet",
+    "accountName": "Názov účtu",
+    "bankName": "Názov banky",
+    "lastFourDigits": "Posledné 4 číslice",
+    "accountType": "Typ účtu",
+    "balance": "Zostatok",
+    "currency": "Mena",
+    "types": {
+      "checking": "Bežný účet",
+      "savings": "Sporenie",
+      "investment": "Investičný",
+      "loan": "Pôžička",
+      "mortgage": "Hypotéka"
+    },
+    "cards": "Karty",
+    "addCard": "Pridať kartu",
+    "cardName": "Názov karty",
+    "cardType": "Typ karty",
+    "expiryDate": "Dátum expirácie",
+    "cardTypes": {
+      "debit": "Debetná",
+      "credit": "Kreditná"
+    }
+  },
+  "documents": {
+    "title": "Dokumenty",
+    "upload": "Nahrať dokument",
+    "fileName": "Názov súboru",
+    "fileSize": "Veľkosť",
+    "uploadedAt": "Nahraté",
+    "tags": "Značky",
+    "categories": {
+      "idDocument": "Doklad totožnosti",
+      "contract": "Zmluva",
+      "invoice": "Faktúra",
+      "receipt": "Účtenka",
+      "tax": "Daňové",
+      "medical": "Zdravotné",
+      "insurance": "Poistenie",
+      "warranty": "Záruka",
+      "photo": "Fotografia",
+      "other": "Iné"
+    }
+  },
+  "tasks": {
+    "title": "Úlohy",
+    "addTask": "Pridať úlohu",
+    "taskName": "Názov úlohy",
+    "dueDate": "Termín",
+    "status": {
+      "todo": "Na urobiť",
+      "inProgress": "Prebieha",
+      "done": "Hotové",
+      "cancelled": "Zrušené"
+    },
+    "types": {
+      "oneOff": "Jednorázová",
+      "seasonal": "Sezónna",
+      "lifeEvent": "Životná udalosť",
+      "recurring": "Opakujúca sa"
+    },
+    "priority": {
+      "low": "Nízka",
+      "medium": "Stredná",
+      "high": "Vysoká",
+      "urgent": "Urgentná"
+    }
+  },
+  "repairs": {
+    "title": "Opravy",
+    "addRepair": "Pridať opravu",
+    "location": "Miesto",
+    "estimatedCost": "Odhadované náklady",
+    "actualCost": "Skutočné náklady",
+    "contractor": "Remeselník",
+    "scheduledDate": "Naplánovaný dátum",
+    "status": {
+      "pending": "Čaká",
+      "scheduled": "Naplánované",
+      "inProgress": "Prebieha",
+      "completed": "Dokončené",
+      "cancelled": "Zrušené"
+    }
+  },
+  "inventory": {
+    "title": "Inventár",
+    "addItem": "Pridať položku",
+    "itemName": "Názov položky",
+    "location": "Umiestnenie",
+    "purchaseDate": "Dátum nákupu",
+    "purchasePrice": "Nákupná cena",
+    "currentValue": "Aktuálna hodnota",
+    "serialNumber": "Sériové číslo",
+    "warrantyExpiry": "Koniec záruky"
+  },
+  "properties": {
+    "title": "Nehnuteľnosti",
+    "addProperty": "Pridať nehnuteľnosť",
+    "propertyName": "Názov",
+    "address": "Adresa",
+    "cadastralNumber": "Číslo parcely",
+    "listVlastnictva": "List vlastníctva",
+    "purchasePrice": "Kúpna cena",
+    "currentValue": "Aktuálna hodnota",
+    "types": {
+      "apartment": "Byt",
+      "house": "Dom",
+      "land": "Pozemok",
+      "commercial": "Komerčný priestor"
+    },
+    "taxDeclaration": "Daňové priznanie",
+    "danPriznanie": "Daňové priznanie",
+    "municipality": "Obec/Mesto",
+    "taxStatus": {
+      "pending": "Čaká",
+      "filed": "Podané",
+      "paid": "Zaplatené"
+    }
+  },
+  "persons": {
+    "title": "Členovia domácnosti",
+    "addPerson": "Pridať osobu",
+    "firstName": "Meno",
+    "lastName": "Priezvisko",
+    "birthDate": "Dátum narodenia",
+    "relationship": "Vzťah",
+    "lifeEvents": "Životné udalosti"
+  },
+  "reminders": {
+    "title": "Pripomienky",
+    "addReminder": "Pridať pripomienku",
+    "dueDate": "Termín",
+    "types": {
+      "payment": "Platba",
+      "expiry": "Expirácia",
+      "task": "Úloha",
+      "appointment": "Stretnutie",
+      "custom": "Vlastná"
+    }
+  }
+}
